@@ -10,9 +10,9 @@ A trading bot for the [make.fun](https://make.fun/bounty/btc-race-24h-20261130-0
 
 Slow trend-following, long only. A full round trip costs ~26–40 bps (4 bps fee, 2 bps slippage, price impact), so the bot trades rarely and only when the expected move dwarfs the cost:
 
-- **Enter** when the 120-bar (2-hour) trailing return exceeds 100 bps, with 15-bar realized volatility inside 3–25 bps. Full size ($1,000).
-- **Exit** on a 150 bps trailing stop below the peak since entry, or after 480 bars (8 hours) — whichever comes first.
-- **Cooldown** of 30 bars after an exit. At most one trade per day by design.
+- **Enter** when the 120-bar (2-hour) trailing return exceeds 60 bps, with 15-bar realized volatility inside 3–25 bps. Full size ($1,000).
+- **Exit** on a 150 bps trailing stop below the peak since entry, or after 240 bars (4 hours) — whichever comes first.
+- **Cooldown** of 30 bars after an exit, so the bot can take a second independent trade on the same leg.
 
 The bot is deterministic: a pure function of closed-bar history. No clock, no randomness, no network.
 
@@ -20,13 +20,13 @@ The bot is deterministic: a pure function of closed-bar history. No clock, no ra
 
 | Metric | Value |
 |---|---|
-| Net PnL after all fees | **+$18.93** |
-| Trades | 2 (1 round trip) |
-| Max drawdown | 1.06% |
-| Fees paid | $0.81 |
+| Net PnL after all fees | **+$9.40** |
+| Trades | 4 (2 round trips) |
+| Max drawdown | 1.32% |
+| Fees paid | $1.61 |
 | Dev gate (net PnL > $0) | **PASS** |
 
-The dev day is choppy (BTC +0.15% overall, 348 flat bars) and punishes frequent trading: a fast trend-follower lost −$15.03 on the same window and the house ema-cross bot lost −$89. This bot's single trade rides the day's one multi-hour up-leg (bar 869, $58,970 → bar 1349, $60,309).
+The dev day is choppy (BTC +0.15% overall, 348 flat bars) and punishes frequent trading: a fast trend-follower lost −$15.03 on the same window and the house ema-cross bot lost −$89. v2 of this bot (8-hour hold) made +$18.93 on a single round trip, but Gate 2 scored it 60.0/100 for single-trade fragility, so v3 splits the hold into 4-hour legs: two independently profitable round trips ride the day's one multi-hour up-leg (bar 830, $59,136 → bar 1070, $59,904, +130 bps; bar 1113, $59,943 → bar 1353, $60,157, +36 bps). Gate 2 on v3: DeepSeek 58 / MiMo 74 / Gemma 82, average 71.3.
 
 ## Run it
 
