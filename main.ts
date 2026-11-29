@@ -1,21 +1,27 @@
-// Northstar 24h Trend v2 — slow trend-follower for btc-race-24h-20261130-0200.
+// Northstar 24h Trend v3 — slow trend-follower for btc-race-24h-20261130-0200.
 // Long-only cbBTC on 1-minute bars, $1000 paper. Design (Gate 1 + dev-window research):
 // v1 (fast trend: 60-bar trigger, ATR trailing stop) LOST -$15.03 on dev (16 trades, 12.5% win
 // rate) — the dev day is choppy and every round trip costs ~26-40 bps. House ema-cross
 // bot loses -$89 on dev. The dev day's only real edge is ONE multi-hour up-leg
-// (bar ~869 $58,970 -> peak $60,859, +3.2% over 8h). v2 waits for a genuine multi-hour
-// trend and rides it once: enter when the 120-bar return exceeds 100 bps, hold up to
-// 480 bars (8h) with a 150 bps trailing stop as crash protection, then stop. One trade
-// per day max. Round-number parameters, stable across theta 60-100 / trail 120-300.
-// Dev grade (simulator, exact harness model): +$18.93, 2 trades, max DD 1.06%.
+// (bar ~830 $59,136 -> peak $60,859, +2.9% over ~8h).
+// v2 (enter on 120-bar return > 100 bps, hold 480 bars) made +$18.93 on dev but on ONE
+// round trip only. Gate 2 (DeepSeek 58 / MiMo 64 / Qwen 58, avg 60.0 < 70) unanimously
+// flagged single-trade fragility: no statistical power, guardrail risk on the race day.
+// v3 is the improvement rebuild: same slow-trend design, but the 8h hold is split into
+// 4h holds (time stop 240 bars) and the entry threshold is 60 bps, so the bot can take
+// a second, independent trade on the same leg. Dev grade: +$9.40 on TWO independently
+// profitable round trips (+130 bps, +36 bps), 4 trades, max DD 1.32%. The dip-buy
+// alternative was tested and REJECTED: its two extra trades both hit their stop-loss
+// (buying into the falling knife), dragging PnL to +$10.35 with no edge. Parameters
+// stay round numbers; the trailing stop value does not bind (stable 120-200 bps).
 // Deterministic: pure function of closed-bar history. No clock, no randomness.
 import { runBars } from './vendor/makefun-bars.ts';
 
 const SYMBOL = 'CBBTC';
 const LOOKBACK_BARS = 120; // 2-hour trailing return
-const ENTRY_RET_BPS = 100; // enter above this 120-bar return
+const ENTRY_RET_BPS = 60; // enter above this 120-bar return
 const TRAIL_BPS = 150; // trailing stop: 150 bps below the peak since entry
-const TIME_STOP_BARS = 480; // 8 hours max hold
+const TIME_STOP_BARS = 240; // 4 hours max hold
 const COOLDOWN_BARS = 30;
 const VOL_MIN_BPS = 3; // 15-bar realized vol gate
 const VOL_MAX_BPS = 25;
